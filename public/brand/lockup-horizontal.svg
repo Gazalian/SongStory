@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206 52" width="206" height="52" fill="none" role="img" aria-label="Zynda Labs">
+<!-- Wordmark is live text in Manrope ExtraBold (800). Convert to outlines
+     before print/embroidery handoff. Web use: load Manrope 700+800 first. -->
+  <g transform="translate(0 4) scale(0.687500)">
+    <rect x="20" y="8" width="36" height="14" rx="3" fill="#0B0B0B"/>
+    <rect x="8" y="42" width="36" height="14" rx="3" fill="#0B0B0B"/>
+    <rect x="21" y="21" width="22" height="22" rx="3" transform="rotate(45 32 32)" fill="#C7FF2F"/>
+  </g>
+  <text x="62" y="30" font-family="Manrope,'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif" font-size="40" font-weight="800" letter-spacing="-0.4" fill="#0B0B0B">ZYNDA</text>
+  <text x="63" y="51" font-family="Manrope,'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13" font-weight="700" letter-spacing="4.16" fill="#0B0B0B" opacity="0.55">LABS</text>
+</svg>

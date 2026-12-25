@@ -1,26 +1,13 @@
-import React, { useState } from "react";
-import {
-  Search,
-  X,
-  Clock,
-  ChevronRight,
-  Music,
-  Mic2,
-  Disc,
-  Guitar,
-  Radio,
-  Piano,
-  Drum,
-  Music2,
-  Music4,
-  ArrowRight,
-} from "lucide-react";
-import { SearchResult, EntityType } from "../types";
+import React, { useRef } from "react";
+import { ArrowRight, ArrowUpRight, Clock, Disc3, Mic2, Music, Search, X } from "lucide-react";
+import { EntityType, type SearchResult } from "../types";
+import { BuiltByZynda, ZyndaLockup, ZYNDA_URL } from "./brand/Zynda";
+import { Artwork } from "./ui";
 
 interface SearchViewProps {
   query: string;
   setQuery: (q: string) => void;
-  onSearch: (e: React.FormEvent) => void;
+  onSearch: (term: string) => void;
   onReset: () => void;
   results: SearchResult[];
   onSelectResult: (r: SearchResult) => void;
@@ -28,374 +15,147 @@ interface SearchViewProps {
   error: string | null;
 }
 
-const FloatingIcon: React.FC<{
-  Icon: any;
-  className?: string;
-  style?: React.CSSProperties;
-}> = ({ Icon, className, style }) => (
-  <div
-    className={`absolute text-white/5 pointer-events-none ${className}`}
-    style={style}
-  >
-    <Icon />
-  </div>
-);
+const SUGGESTIONS = ["Asake", "Burna Boy — Last Last", "Tems", "Wizkid — Made in Lagos", "Frank Ocean — Blonde", "Kendrick Lamar", "Rema — Calm Down", "Fela Kuti — Zombie"];
 
-const SearchView: React.FC<SearchViewProps> = ({
-  query,
-  setQuery,
-  onSearch,
-  onReset,
-  results,
-  onSelectResult,
-  recentSearches,
-  error,
-}) => {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+const TYPE_LABEL: Record<string, string> = { song: "Song", album: "Album", artist: "Artist" };
+const TypeIcon = ({ type, size = 22 }: { type: EntityType; size?: number }) =>
+  type === EntityType.Artist ? <Mic2 size={size} /> : type === EntityType.Album ? <Disc3 size={size} /> : <Music size={size} />;
+
+const SearchView: React.FC<SearchViewProps> = ({ query, setQuery, onSearch, onReset, results, onSelectResult, recentSearches, error }) => {
   const hasResults = results.length > 0;
+  const input = useRef<HTMLInputElement>(null);
 
-  const handleResultClick = (result: SearchResult) => {
-    if (selectedId) return; // Prevent double clicks
-    setSelectedId(result.id);
-
-    // Wait for the animation to play out before triggering the actual selection logic
-    setTimeout(() => {
-      onSelectResult(result);
-      // Reset after a delay so if we navigate back (unlikely but possible), it's reset
-      setTimeout(() => setSelectedId(null), 500);
-    }, 500);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) onSearch(query);
   };
 
-  const handleImageError = (id: string) => {
-    setImgErrors((prev) => ({ ...prev, [id]: true }));
+  const run = (term: string) => {
+    setQuery(term);
+    onSearch(term.replace(/\s+—\s+/g, " "));
   };
 
   return (
-    <div className="flex-1 flex flex-col relative w-full h-full overflow-hidden min-h-screen">
-      {/* Cinematic Background Layer */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-1000 ${
-          hasResults ? "opacity-20" : "opacity-100"
-        }`}
-      >
-        {/* Large Rhythmic Pulse Center */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/5 rounded-full blur-[100px] animate-pulse-slow pointer-events-none"></div>
-
-        {/* Floating Instruments */}
-        <FloatingIcon
-          Icon={Guitar}
-          className="top-[15%] left-[10%] w-24 h-24 animate-drift"
-          style={{ animationDuration: "25s" }}
-        />
-        <FloatingIcon
-          Icon={Piano}
-          className="top-[25%] right-[15%] w-32 h-32 animate-drift-reverse"
-          style={{ animationDuration: "30s" }}
-        />
-        <FloatingIcon
-          Icon={Disc}
-          className="bottom-[30%] left-[20%] w-20 h-20 animate-spin-slow opacity-10"
-        />
-        <FloatingIcon
-          Icon={Mic2}
-          className="top-[40%] right-[30%] w-16 h-16 animate-float"
-        />
-        <FloatingIcon
-          Icon={Drum}
-          className="bottom-[20%] right-[10%] w-24 h-24 animate-drift"
-          style={{ animationDuration: "28s" }}
-        />
-        <FloatingIcon
-          Icon={Radio}
-          className="top-[10%] left-[40%] w-12 h-12 animate-float-fast"
-        />
-
-        {/* Floating Musical Notes (Bubbles) */}
-        {Array.from({ length: 8 }).map((_, i) => (
-          <FloatingIcon
-            key={`note-${i}`}
-            Icon={i % 2 === 0 ? Music2 : Music4}
-            className="animate-float"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: `${Math.random() * 20 + 20}px`,
-              height: `${Math.random() * 20 + 20}px`,
-              opacity: 0.05,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${Math.random() * 5 + 5}s`,
-            }}
-          />
-        ))}
-
-        {/* Enhanced Scenery Equalizer / Waveform */}
-        <div className="absolute bottom-0 left-0 right-0 h-40 flex items-end justify-center gap-[2px] opacity-30 pointer-events-none px-4">
-          {Array.from({ length: 50 }).map((_, i) => {
-            // Generate varied colors for a vibrant vibe
-            const colors = [
-              "bg-indigo-500",
-              "bg-purple-500",
-              "bg-pink-500",
-              "bg-blue-500",
-              "bg-white",
-            ];
-            const color = colors[i % colors.length];
-            return (
-              <div
-                key={`wave-${i}`}
-                className={`w-1.5 md:w-3 ${color}/40 rounded-t-full animate-wave`}
-                style={{
-                  height: `${Math.random() * 50 + 10}%`,
-                  animationDelay: `${Math.random() * 2}s`,
-                  animationDuration: `${Math.random() * 1 + 0.6}s`,
-                }}
-              />
-            );
-          })}
-        </div>
+    <div className="relative">
+      {/* Top bar */}
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
+        <button onClick={onReset} className="flex items-baseline gap-1 text-lg font-extrabold tracking-tight" aria-label="SongStory home">
+          SongStory<span className="h-1.5 w-1.5 rounded-full bg-lime" />
+        </button>
+        <a href={ZYNDA_URL} target="_blank" rel="noreferrer" className="text-paper/80 transition hover:text-paper" aria-label="Zynda Labs">
+          <ZyndaLockup markSize={24} />
+        </a>
       </div>
 
-      {/* Main Container */}
-      <div
-        className={`relative z-20 flex-1 flex flex-col transition-all duration-700 w-full max-w-5xl mx-auto px-4 sm:px-6 ${
-          hasResults ? "pt-6 pb-20" : "justify-center items-center pb-32"
-        }`}
-      >
-        {/* Title */}
-        <div
-          className={`transition-all duration-700 ${
-            hasResults
-              ? "opacity-0 h-0 overflow-hidden"
-              : "opacity-100 mb-10 text-center"
-          }`}
-        >
-          <h1 className="font-display text-5xl md:text-8xl font-black tracking-tighter mb-6 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-6">
-            <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-indigo-200 to-slate-400 drop-shadow-2xl animate-pulse-slow">
-              SongStory
-            </span>
-          </h1>
-          <p className="text-zinc-400 font-sans text-lg md:text-xl max-w-lg mx-auto leading-relaxed">
-            Uncover the deep cuts, the hidden meanings, and the stories that
-            made the music.
-          </p>
-        </div>
-
-        {/* Search Bar */}
-        <div
-          className={`w-full transition-all duration-700 z-30 ${
-            hasResults ? "max-w-full" : "max-w-xl"
-          }`}
-        >
-          <form onSubmit={onSearch} className="relative group">
-            {/* Glow behind input */}
-            <div
-              className={`absolute -inset-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-3xl blur opacity-20 group-hover:opacity-50 transition duration-1000 ${
-                hasResults ? "opacity-20" : ""
-              }`}
-            ></div>
-
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search artist, song, or album..."
-                className={`
-                    w-full pl-14 pr-24 rounded-2xl 
-                    bg-zinc-900/90 backdrop-blur-xl border border-white/10 
-                    text-white placeholder-zinc-500 
-                    focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent
-                    transition-all font-medium shadow-2xl
-                    ${hasResults ? "h-14 text-base" : "h-16 text-lg"}
-                  `}
-                autoFocus={!hasResults}
-              />
-              <Search
-                className="absolute left-5 text-zinc-400 group-focus-within:text-white transition-colors"
-                size={hasResults ? 20 : 24}
-              />
-
-              {/* Right Actions: Clear & Search Button */}
-              <div className="absolute right-3 flex items-center gap-2">
-                {query && (
-                  <button
-                    type="button"
-                    onClick={onReset}
-                    className="p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors"
-                    aria-label="Clear"
-                  >
-                    <X size={18} />
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  className="p-2 text-white/40 hover:text-white hover:bg-white/10 rounded-full transition-all group-hover:translate-x-1 active:scale-95"
-                  aria-label="Search"
-                >
-                  <ArrowRight size={24} strokeWidth={2} />
-                </button>
-              </div>
-            </div>
-          </form>
-
-          {/* Credit close to search bar */}
-          <div
-            className={`mt-4 text-center transition-opacity duration-300 ${
-              hasResults ? "opacity-0 h-0 overflow-hidden" : "opacity-100"
-            }`}
-          >
-            <p className="text-white font-bold uppercase tracking-[0.3em] text-[10px] animate-pulse-slow drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]">
-              By: Ghazali
+      <div className={`mx-auto max-w-6xl px-5 md:px-8 ${hasResults ? "pt-6" : "pt-[10vh] md:pt-[14vh]"}`}>
+        {/* Headline */}
+        {!hasResults && (
+          <div className="animate-fade-up mb-10 max-w-3xl">
+            <p className="eyebrow mb-5">The stories behind the music</p>
+            <h1 className="text-balance text-5xl font-extrabold leading-[0.95] tracking-[-0.035em] md:text-7xl lg:text-[88px]">
+              Every song has a <span className="font-serif font-normal italic tracking-normal text-lime">story.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/60">
+              Backstories, meanings, credits and cultural impact — researched from real sources and matched to the official catalogue.
             </p>
-          </div>
-        </div>
-
-        {/* Results Grid */}
-        {hasResults && (
-          <div className="mt-8 pb-12 w-full animate-in slide-in-from-bottom-8 duration-700">
-            <div
-              className={`flex items-center justify-between mb-4 px-1 transition-opacity duration-300 ${
-                selectedId ? "opacity-0" : "opacity-100"
-              }`}
-            >
-              <h2 className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                Matches Found
-              </h2>
-              <span className="text-xs font-medium text-zinc-600 bg-white/5 px-2 py-1 rounded-md border border-white/5">
-                {results.length} results
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {results.map((result) => {
-                const isSelected = selectedId === result.id;
-                const isOthersSelected = selectedId !== null && !isSelected;
-                const showImage = result.imageUrl && !imgErrors[result.id];
-
-                return (
-                  <div
-                    key={result.id}
-                    onClick={() => handleResultClick(result)}
-                    className={`
-                        group relative w-full overflow-hidden rounded-lg border border-white/10 bg-zinc-900/80 cursor-pointer
-                        transition-all duration-300 ease-out
-                        ${
-                          isSelected
-                            ? "scale-[1.02] bg-zinc-800 ring-1 ring-white/30 z-20"
-                            : "hover:bg-zinc-800 hover:border-white/20 hover:shadow-lg"
-                        }
-                        ${
-                          isOthersSelected
-                            ? "opacity-0 scale-95 pointer-events-none"
-                            : "opacity-100"
-                        }
-                      `}
-                  >
-                    <div className="flex items-center p-3 sm:p-4 gap-4">
-                      {/* Image/Icon Box */}
-                      <div
-                        className={`
-                          flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-md flex items-center justify-center overflow-hidden
-                          bg-zinc-800 text-white/50 border border-white/5
-                          group-hover:bg-white/10 group-hover:text-white transition-colors
-                          ${isSelected ? "bg-white/20 text-white" : ""}
-                        `}
-                      >
-                        {showImage ? (
-                          <img
-                            src={result.imageUrl}
-                            alt={result.title}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            onError={() => handleImageError(result.id)}
-                          />
-                        ) : (
-                          <>
-                            {result.type === EntityType.Song && (
-                              <Music size={24} />
-                            )}
-                            {result.type === EntityType.Artist && (
-                              <Mic2 size={24} />
-                            )}
-                            {result.type === EntityType.Album && (
-                              <Disc size={24} />
-                            )}
-                          </>
-                        )}
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span
-                            className={`
-                                text-[10px] uppercase font-bold tracking-wider px-1.5 rounded border
-                                ${
-                                  isSelected
-                                    ? "bg-white text-black border-white"
-                                    : "bg-white/5 text-white/40 border-white/10 group-hover:border-white/20"
-                                }
-                              `}
-                          >
-                            {result.type}
-                          </span>
-                        </div>
-                        <h3 className="font-display font-bold text-base sm:text-lg text-white truncate leading-tight group-hover:text-blue-100 transition-colors">
-                          {result.title}
-                        </h3>
-                        <p className="text-sm text-zinc-400 truncate">
-                          {result.subtitle}
-                        </p>
-                      </div>
-
-                      {/* Arrow */}
-                      <div
-                        className={`
-                          text-white/20 group-hover:text-white transition-transform duration-300
-                          ${
-                            isSelected
-                              ? "translate-x-1 opacity-0"
-                              : "group-hover:translate-x-1"
-                          }
-                        `}
-                      >
-                        <ChevronRight size={20} />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         )}
 
-        {/* Recent Searches */}
-        {!hasResults && !query && recentSearches.length > 0 && (
-          <div className="mt-16 text-center animate-in fade-in zoom-in duration-1000 delay-300">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs font-bold uppercase tracking-widest mb-6">
-              <Clock size={12} />
-              <span>Jump Back In</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-3 max-w-lg mx-auto">
-              {recentSearches.map((term, index) => (
-                <button
-                  key={`${term}-${index}`}
-                  onClick={() => {
-                    setQuery(term);
-                    onSearch({ preventDefault: () => {} } as any);
-                  }}
-                  className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-600 transition-all text-zinc-300 text-sm font-medium hover:text-white hover:scale-105 hover:shadow-lg active:scale-95"
-                >
-                  {term}
-                </button>
-              ))}
-            </div>
+        {/* Search */}
+        <form onSubmit={submit} className={`animate-fade-up relative ${hasResults ? "" : "max-w-3xl"} [animation-delay:80ms]`} role="search">
+          <div className="group flex h-16 items-center gap-3 rounded-2xl border border-white/10 bg-ink-2/90 pl-5 pr-2 shadow-[0_20px_60px_-30px_rgba(0,0,0,.9)] backdrop-blur-xl transition focus-within:border-lime/50 md:h-[72px]">
+            <Search size={22} className="shrink-0 text-paper/40 transition group-focus-within:text-lime" />
+            <input
+              ref={input}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Song, album or artist…"
+              className="h-full min-w-0 flex-1 bg-transparent text-lg font-medium text-paper placeholder:text-paper/35 focus:outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
+              autoFocus={!hasResults}
+              aria-label="Search music"
+              maxLength={120}
+            />
+            {query && (
+              <button type="button" onClick={() => { onReset(); input.current?.focus(); }} className="rounded-full p-2 text-paper/40 transition hover:bg-white/[0.06] hover:text-paper" aria-label="Clear search">
+                <X size={18} />
+              </button>
+            )}
+            <button type="submit" className="btn h-12 shrink-0 bg-lime px-5 text-ink hover:brightness-105 md:h-14 md:px-6" aria-label="Search">
+              <span className="hidden sm:inline">Search</span>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </form>
+
+        {!hasResults && (
+          <div className="animate-fade-up mt-6 [animation-delay:160ms]">
+            <BuiltByZynda size={22} />
           </div>
         )}
 
         {error && (
-          <div className="mt-8 mx-auto max-w-md w-full p-4 bg-red-500/10 backdrop-blur-md border border-red-500/20 rounded-xl text-center text-red-200 text-sm animate-in shake font-medium">
+          <div className="mt-6 max-w-3xl rounded-2xl border border-red-400/20 bg-red-500/[0.07] p-4 text-sm font-medium text-red-200" role="alert">
             {error}
+          </div>
+        )}
+
+        {/* Results */}
+        {hasResults && (
+          <div className="mt-10 pb-16">
+            <div className="mb-5 flex items-baseline justify-between">
+              <p className="eyebrow">Best matches</p>
+              <p className="font-mono text-[11px] text-paper/40">{results.length} results</p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {results.map((r, i) => (
+                <li key={r.id} className="animate-fade-up h-full" style={{ animationDelay: `${i * 40}ms` }}>
+                  <button
+                    onClick={() => onSelectResult(r)}
+                    className="group flex h-full w-full items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 text-left transition hover:border-white/15 hover:bg-white/[0.05]"
+                  >
+                    <Artwork
+                      src={r.imageUrl}
+                      alt={r.title}
+                      rounded={r.type === EntityType.Artist ? "rounded-full" : "rounded-xl"}
+                      className="h-16 w-16 shrink-0"
+                      icon={<TypeIcon type={r.type} />}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.16em] text-lime/80">{TYPE_LABEL[r.type] || r.type}</span>
+                      <span className="block truncate font-bold leading-tight">{r.title}</span>
+                      <span className="block truncate text-sm text-paper/55">{r.subtitle}</span>
+                      {r.context && <span className="mt-0.5 block truncate text-xs text-paper/35">{r.context}</span>}
+                    </span>
+                    <ArrowUpRight size={18} className="shrink-0 text-paper/25 transition group-hover:text-lime" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Discovery */}
+        {!hasResults && (
+          <div className="animate-fade-up mt-16 grid gap-10 pb-24 md:grid-cols-2 [animation-delay:240ms]">
+            {recentSearches.length > 0 && (
+              <div>
+                <p className="eyebrow mb-4 flex items-center gap-2"><Clock size={12} /> Jump back in</p>
+                <div className="flex flex-wrap gap-2">
+                  {recentSearches.map((t) => (
+                    <button key={t} onClick={() => run(t)} className="chip !px-4 !py-2 !text-sm transition hover:border-white/25 hover:text-paper">{t}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div>
+              <p className="eyebrow mb-4">Try one of these</p>
+              <div className="flex flex-wrap gap-2">
+                {SUGGESTIONS.map((t) => (
+                  <button key={t} onClick={() => run(t)} className="chip !px-4 !py-2 !text-sm transition hover:border-lime/50 hover:text-lime">{t}</button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </div>
