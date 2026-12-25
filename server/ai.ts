@@ -1,7 +1,7 @@
 // AI provider layer. OpenAI is primary; Gemini is the fallback.
 // Both run server-side only, so API keys never reach the browser bundle.
 
-import type { Source } from "../src/types";
+import type { Source } from "../src/types.js";
 
 export interface JSONRequest {
   /** Short identifier used as the JSON schema name. */

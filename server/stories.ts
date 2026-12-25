@@ -1,9 +1,9 @@
 // Story generation: catalogue facts (ground truth) + researched AI narrative.
 
-import type { AlbumData, ArtistData, CatalogFacts, CatalogRef, LyricsSegment, SearchResult, SongData } from "../src/types";
-import { EntityType } from "../src/types";
-import { arr, generateJSON, obj, str } from "./ai";
-import { resolveAlbum, resolveArtist, resolveSong, searchCatalog } from "./catalog";
+import type { AlbumData, ArtistData, CatalogFacts, CatalogRef, LyricsSegment, SearchResult, SongData } from "../src/types.js";
+import { EntityType } from "../src/types.js";
+import { arr, generateJSON, obj, str } from "./ai.js";
+import { resolveAlbum, resolveArtist, resolveSong, searchCatalog } from "./catalog.js";
 
 const SYSTEM = `You are SongStory, a meticulous music journalist and archivist with deep expertise in global music and especially Nigerian and African music (Afrobeats, Fuji, Afro-fusion, Highlife, Alté, Amapiano).
 

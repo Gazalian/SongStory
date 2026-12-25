@@ -1,5 +1,5 @@
 // Vercel serverless function — see server/handler.ts for the logic.
-import { handleApi } from "../server/handler";
+import { handleApi } from "../server/handler.js";
 
 export default async function handler(req: any, res: any) {
   let body = req.body;

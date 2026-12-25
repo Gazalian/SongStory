@@ -1,9 +1,9 @@
 // Framework-agnostic API router shared by the Vercel functions (api/*.ts)
 // and the Vite dev-server middleware (vite.config.ts).
 
-import type { CatalogRef } from "../src/types";
-import { AIError } from "./ai";
-import { albumStory, artistStory, lyricsBreakdown, search, songStory } from "./stories";
+import type { CatalogRef } from "../src/types.js";
+import { AIError } from "./ai.js";
+import { albumStory, artistStory, lyricsBreakdown, search, songStory } from "./stories.js";
 
 export interface ApiResponse {
   status: number;

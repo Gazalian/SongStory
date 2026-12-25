@@ -93,6 +93,7 @@ All state lives in `App.tsx`. No router: `ViewState` (`'search' | 'loading' | 's
 
 - **Accuracy first.** Never let AI output replace catalogue facts. Prompts must tell the model to leave unknown fields empty rather than guess. Quotes must be real and attributable.
 - **Secrets stay server-side.** Anything that needs a key belongs in `server/`, never in `src/`.
+- **ESM imports in `api/` and `server/` need a `.js` extension** (`import { x } from "./ai.js"`, which resolves to `ai.ts`). The package is `"type": "module"`, and Vercel runs these files as Node ES modules. Without the extension every function crashes on load. `src/` is bundled by Vite and doesn't need extensions.
 - **TypeScript:** strict mode. Avoid `any` except at untyped API boundaries (raw provider/catalogue JSON).
 - **Styling:** Tailwind only. Tokens: `ink #0B0B0B`, `paper #F5F3EE`, `lime #C7FF2F`, and `accent` (a CSS var sampled from the artwork). Fonts: Manrope (sans/display), Instrument Serif (editorial), JetBrains Mono (eyebrows). Long-form AI text goes through `<Prose>`, which splits paragraphs. Never render it as one raw `<p>`.
 - **Layout:** pages use `max-w-6xl px-5 md:px-8`. Sections use `<Section index eyebrow title>` so headings align. Hide a section when its text is empty (`hasText`).

@@ -2,7 +2,7 @@
 // These give exact, verifiable facts and links; the AI layer is only asked to
 // write the story around them, never to invent them.
 
-import type { CatalogFacts, CatalogRef, ListenLinks, SearchResult } from "../src/types";
+import type { CatalogFacts, CatalogRef, ListenLinks, SearchResult } from "../src/types.js";
 
 const TIMEOUT_MS = 8000;
 
